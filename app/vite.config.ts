@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 
 export default defineConfig({
+  base: "./", // served from shindig.icu/games/wizzit/
   plugins: [vue()],
   server: {
     // Local API (bun run serve). In production set VITE_API_URL to the API's public URL.

@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Wizzit</title>
+<script>
+  // Hands progress saved at this old address to the new one. See src/lib/move.ts.
+  let days = null;
+  try {
+    days = localStorage.getItem("wizzit:v1");
+  } catch {}
+  parent.postMessage(days, "https://shindig.icu");
+</script>

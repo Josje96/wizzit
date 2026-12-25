@@ -45,6 +45,14 @@ function save() {
   }
 }
 
+/** Add days from another copy of the store. Days already here win. */
+export function mergeStore(raw: string) {
+  const other = JSON.parse(raw) as Store;
+  if (other.version !== 1 || !other.days) return;
+  store.days = { ...other.days, ...store.days };
+  save();
+}
+
 export function getDay(date: string): DayRecord | undefined {
   return store.days[date];
 }

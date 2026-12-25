@@ -3,8 +3,8 @@
 
 import type { FlagSubmission } from "@wizzit/shared";
 
-/** "" = same origin (the Vite dev server proxies /api to the local API). */
-const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+/** Default: next to the app (the Vite dev server proxies /api to the local API). */
+const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? import.meta.env.BASE_URL.replace(/\/$/, "");
 const QUEUE_KEY = "wizzit:flagQueue";
 
 function readQueue(): FlagSubmission[] {

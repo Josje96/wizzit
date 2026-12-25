@@ -2,7 +2,7 @@ import type { DailySet } from "@wizzit/shared";
 
 export async function fetchDailySet(date: string): Promise<DailySet | null> {
   try {
-    const res = await fetch(`/daily/${date}.json`);
+    const res = await fetch(`${import.meta.env.BASE_URL}daily/${date}.json`);
     if (!res.ok) return null;
     // Some static hosts answer missing files with index.html; guard against that.
     if (!res.headers.get("content-type")?.includes("json")) return null;
