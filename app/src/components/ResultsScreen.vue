@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import { FLAG_REASONS, MAX_FLAG_COMMENT, type DailySet, type FlagReason } from "@wizzit/shared";
 import { updateDay, type DayRecord } from "../lib/storage.ts";
 import { share, shareText } from "../lib/share.ts";
@@ -23,6 +23,32 @@ async function onShare() {
   const result = await share(shareText(props.set, props.record.answers, props.record.score, props.streak));
   shareStatus.value =
     result === "copied" ? "Copied! Paste it anywhere." : result === "failed" ? "Couldn't share on this device." : "";
+}
+
+// ---------- leaderboard ----------
+// The <score-board> element is part of shindig.icu. Anywhere else (dev server, LAN) it isn't there and
+// the section stays hidden.
+
+interface ScoreBoard extends HTMLElement {
+  offer(entry: { score: number; ms: number; day: string }): void;
+}
+const board = ref<ScoreBoard>();
+
+onMounted(async () => {
+  const { score, ms, posted } = props.record;
+  if (posted || ms === undefined) return void loadBoard();
+  if (await loadBoard()) board.value?.offer({ score, ms, day: props.set.date });
+});
+
+async function loadBoard(): Promise<boolean> {
+  const src = "/score-board.js";
+  return import(/* @vite-ignore */ src).then(() => true, () => false);
+}
+
+function onPosted() {
+  updateDay(props.set.date, (r) => {
+    r.posted = true;
+  });
 }
 
 // ---------- flags & feedback ----------
@@ -83,6 +109,11 @@ const reasonEntries = Object.entries(FLAG_REASONS) as [FlagReason, string][];
       <button class="btn" @click="onShare">Share your score</button>
       <p v-if="shareStatus" class="small muted status" role="status">{{ shareStatus }}</p>
       <p class="small muted">New questions at midnight.</p>
+    </section>
+
+    <section class="board card" aria-labelledby="board-title">
+      <h2 id="board-title">Leaderboard</h2>
+      <score-board ref="board" game="wizzit" hidden @posted="onPosted" />
     </section>
 
     <section v-if="pending.length" class="feedback card" aria-labelledby="fb-title">
@@ -201,6 +232,18 @@ const reasonEntries = Object.entries(FLAG_REASONS) as [FlagReason, string][];
 }
 .streak {
   font-weight: 650;
+}
+
+.board {
+  --board-accent: var(--accent);
+  --board-on-accent: var(--accent-text);
+}
+.board:has(score-board[hidden]) {
+  display: none;
+}
+.board h2 {
+  font-size: 1.1rem;
+  margin-bottom: 10px;
 }
 
 .feedback {

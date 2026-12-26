@@ -83,14 +83,14 @@ const action = computed(() => {
           <span class="icon" aria-hidden="true">🔥</span>
           <div>
             <strong>Build a streak.</strong>
-            Play every day to keep it going. No leaderboard, just you getting sharper.
+            Play every day to keep it going.
           </div>
         </li>
         <li>
           <span class="icon" aria-hidden="true">🔒</span>
           <div>
-            <strong>No account, no tracking.</strong>
-            Your scores and streak stay on this device and never leave it.
+            <strong>No account needed.</strong>
+            Your scores and streak stay on this device. After a game you can add your initials to the leaderboard, if you like.
           </div>
         </li>
       </ul>

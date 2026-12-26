@@ -1,4 +1,4 @@
-// All player progress lives on this device only. Nothing is sent to a server.
+// Player progress lives on this device. Only a score the player adds to the leaderboard is sent anywhere.
 
 import { addDays } from "./dates.ts";
 
@@ -9,6 +9,10 @@ export interface DayRecord {
   openIndex?: number;
   completed: boolean;
   score: number;
+  /** Total answering time. Settles ties on the leaderboard. Missing on days played before it existed. */
+  ms?: number;
+  /** The score is on the leaderboard already. */
+  posted?: boolean;
   /** Question ids the player flagged. */
   flagged?: number[];
   /** Flagged ids whose feedback has been sent (or queued to send). */

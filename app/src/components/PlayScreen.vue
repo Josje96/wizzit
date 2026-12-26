@@ -15,6 +15,7 @@ const resumed = getDay(props.set.date);
 if (resumed && resumed.openIndex !== undefined && resumed.openIndex === resumed.answers.length) {
   updateDay(props.set.date, (r) => {
     r.answers.push(null);
+    if (r.ms !== undefined) r.ms += SECONDS_PER_QUESTION * 1000;
     r.openIndex = undefined;
   });
 }
@@ -47,6 +48,7 @@ function startQuestion() {
   remainingMs.value = SECONDS_PER_QUESTION * 1000;
   updateDay(props.set.date, (r) => {
     r.openIndex = index.value;
+    if (index.value === 0) r.ms = 0;
   });
   deadline = performance.now() + SECONDS_PER_QUESTION * 1000;
   clearInterval(timer);
@@ -59,12 +61,14 @@ function startQuestion() {
 function answer(choice: number | null) {
   if (phase.value !== "asking") return;
   clearInterval(timer);
+  const took = SECONDS_PER_QUESTION * 1000 - Math.max(0, deadline - performance.now());
   answers.value.push(choice);
   phase.value = "revealed";
   // On a small screen the result and the Next button land below the fold.
   nextTick(() => scrollTo(0, document.documentElement.scrollHeight));
   updateDay(props.set.date, (r) => {
     r.answers = [...answers.value];
+    if (r.ms !== undefined) r.ms += Math.round(took);
     r.openIndex = undefined;
   });
 }

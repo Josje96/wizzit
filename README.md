@@ -4,7 +4,9 @@ A 2-minute daily brain workout: 10 questions, 10 seconds each, the same set for 
 General knowledge mixed with everyday math you'll actually use: squaring a wall with the
 3-4-5 rule, reading a compass, how compound interest grows, when lightning is too close.
 
-No accounts and no tracking. Scores and streaks stay on the player's device.
+No accounts. Scores and streaks stay on the player's device, unless they add their initials to the
+leaderboard after a game. The leaderboard is the `<score-board>` element from the `shindig-hub` repo, so
+it only shows on shindig.icu.
 
 ## How it fits together
 
