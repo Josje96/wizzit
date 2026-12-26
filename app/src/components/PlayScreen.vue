@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { SECONDS_PER_QUESTION, type DailySet } from "@wizzit/shared";
 import { getDay, updateDay } from "../lib/storage.ts";
 import { scoreOf } from "../lib/daily.ts";
@@ -43,6 +43,7 @@ let timer: number | undefined;
 
 function startQuestion() {
   phase.value = "asking";
+  scrollTo(0, 0);
   remainingMs.value = SECONDS_PER_QUESTION * 1000;
   updateDay(props.set.date, (r) => {
     r.openIndex = index.value;
@@ -60,6 +61,8 @@ function answer(choice: number | null) {
   clearInterval(timer);
   answers.value.push(choice);
   phase.value = "revealed";
+  // On a small screen the result and the Next button land below the fold.
+  nextTick(() => scrollTo(0, document.documentElement.scrollHeight));
   updateDay(props.set.date, (r) => {
     r.answers = [...answers.value];
     r.openIndex = undefined;
@@ -345,5 +348,39 @@ onBeforeUnmount(() => {
 .flag.on {
   color: var(--wrong);
   font-weight: 600;
+}
+
+/* Small screens: every answer has to be visible while the clock runs. */
+@media (max-height: 640px) {
+  .play {
+    gap: 8px;
+  }
+  .timer {
+    margin-top: 0;
+  }
+  /* The seconds share a line with the category. */
+  .seconds {
+    margin-bottom: -29px;
+  }
+  .category {
+    margin-top: 0;
+  }
+  .prompt {
+    font-size: 1.2rem;
+    margin-bottom: 4px;
+  }
+  .choices {
+    gap: 8px;
+  }
+  .choice {
+    min-height: 48px;
+    padding: 8px 14px;
+    font-size: 1rem;
+  }
+}
+@media (max-height: 480px) and (min-width: 560px) {
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 </style>
